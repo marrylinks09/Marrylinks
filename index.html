@@ -144,7 +144,35 @@ av.style.width="64px";
 av.style.height="64px";
 av.style.flex="0 0 64px";
 av.style.borderRadius="50%";
-av.innerHTML="M";
+av.innerHTML="M";function copyLinks(btn){
+let txt=btn.getAttribute("data-links");
+navigator.clipboard.writeText(txt).then(function(){btn.innerText="✅";setTimeout(function(){btn.innerText="📋";},1200);});
+}
+function savePost(btn){
+let id=btn.getAttribute("data-id");
+let s=JSON.parse(localStorage.getItem("saved")||"[]");
+if(s.indexOf(id)>-1){s=s.filter(function(x){return x!==id;});btn.innerText="🔖";}
+else{s.push(id);btn.innerText="⭐";}
+localStorage.setItem("saved",JSON.stringify(s));
+}
+async function load(){
+let r=await fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+let data=await r.json();
+document.getElementById("cnt").innerText=data.length;
+let saved=JSON.parse(localStorage.getItem("saved")||"[]");
+let views=JSON.parse(localStorage.getItem("views")||"{}");
+document.getElementById("posts").innerHTML=data.map(function(p){
+views[p.id]=(views[p.id]||0)+1;
+let urls=(p.text||"").match(/https?:\/\/[^\s]+|www\.[^\s]+/g)||[];
+let title=(p.text||"").replace(/https?:\/\/[^\s]+|www\.[^\s]+/g,"").trim();
+let links=urls.map(function(u){let h=u.indexOf("http")===0?u:"https://"+u;return '<a class="lnk" href="'+h+'" target="_blank">'+u+'</a>';}).join("");
+let hrs=Math.max(1,Math.round((Date.now()-new Date(p.created_at))/3600000));
+let time=hrs<24?hrs+"h":Math.round(hrs/24)+"d";
+return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div class="ttl">'+title.replace(/</g,"&lt;")+'</div>':'')+(urls.length?'<div class="lh">🔗 Links</div>'+links:'')+'<div style="display:flex;align-items:center;color:#999;font-size:17px;margin-top:16px"><span>👁 '+views[p.id]+' · '+time+'</span><span style="flex:1"></span><button data-id="'+p.id+'" onclick="savePost(this)" style="background:none;border:0;font-size:24px">'+(saved.indexOf(String(p.id))>-1||saved.indexOf(p.id)>-1?"⭐":"🔖")+'</button><button data-links="'+urls.join("\n")+'" onclick="copyLinks(this)" style="background:none;border:0;font-size:24px;margin-left:18px">📋</button></div></div>';
+}).join("");
+localStorage.setItem("views",JSON.stringify(views));
+}
+load();
 </script>
 </body>
 </html>
