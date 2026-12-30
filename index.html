@@ -290,6 +290,44 @@ break;
 });
 }
 fix();setInterval(fix,1000);
+})();(function(){
+if(location.search.indexOf('admin')===-1)return;
+function findData(){
+var best=null;
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);
+try{
+var v=JSON.parse(localStorage.getItem(k));
+if(Array.isArray(v)&&v.length&&typeof v[0]==='object'){
+if(!best||v.length>best.v.length)best={k:k,v:v};
+}
+}catch(e){}
+}
+return best;
+}
+function addBtns(){
+document.querySelectorAll('.post').forEach(function(p){
+if(p.querySelector('.delBtn'))return;
+p.style.position='relative';
+var b=document.createElement('button');
+b.className='delBtn';
+b.textContent='🗑 Delete';
+b.style.cssText='position:absolute;top:10px;right:10px;background:#e0245e;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;z-index:5';
+b.onclick=function(){
+if(!confirm('Ye post delete kar dun?'))return;
+var posts=[].slice.call(document.querySelectorAll('.post'));
+var idx=posts.indexOf(p);
+var d=findData();
+if(d&&d.v[idx]){
+d.v.splice(idx,1);
+localStorage.setItem(d.k,JSON.stringify(d.v));
+}
+p.remove();
+};
+p.appendChild(b);
+});
+}
+addBtns();setInterval(addBtns,1000);
 })();
 </script>
 </body>
