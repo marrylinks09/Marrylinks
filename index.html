@@ -172,7 +172,15 @@ return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div 
 }).join("");
 localStorage.setItem("views",JSON.stringify(views));
 }
-load();
+load();var eyeSvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b93a7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-6px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+var bookSvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#aab2c5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+var bookFull='<svg width="26" height="26" viewBox="0 0 24 24" fill="#f5c542" stroke="#f5c542" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+var copySvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#aab2c5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function heartSvg(on){
+return '<svg width="27" height="27" viewBox="0 0 24 24" fill="'+(on?"#fb7185":"none")+'" stroke="'+(on?"#fb7185":"#aab2c5")+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+}
+function likePost(btn){
+let id=btn.get
 </script>
 </body>
 </html>
