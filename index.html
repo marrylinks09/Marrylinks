@@ -179,8 +179,52 @@ var copySvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke=
 function heartSvg(on){
 return '<svg width="27" height="27" viewBox="0 0 24 24" fill="'+(on?"#fb7185":"none")+'" stroke="'+(on?"#fb7185":"#aab2c5")+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
 }
-function likePost(btn){
-let id=btn.get
+function likePost(btn){let id=btn.getAttribute("data-id");
+let s=JSON.parse(localStorage.getItem("liked")||"[]");
+let on=s.indexOf(id)>-1;
+if(on){s=s.filter(function(x){return x!==id;});}else{s.push(id);}
+localStorage.setItem("liked",JSON.stringify(s));
+btn.innerHTML=heartSvg(!on)+'<span style="font-size:17px;margin-left:6px">'+(on?0:1)+'</span>';
+}function savePost(btn){
+let id=btn.getAttribute("data-id");
+let s=JSON.parse(localStorage.getItem("saved")||"[]");
+let on=s.indexOf(id)>-1;
+if(on){s=s.filter(function(x){return x!==id;});}else{s.push(id);}
+localStorage.setItem("saved",JSON.stringify(s));
+btn.innerHTML=bmSvg(!on);
+}
+function copyLinks(btn){
+navigator.clipboard.writeText(btn.getAttribute("data-links")).then(function(){
+btn.innerHTML=checkSvg;
+setTimeout(function(){btn.innerHTML=copySvg;},1200);
+});
+ }function bmSvg(on){return on?bookFull:bookSvg;}
+var checkSvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+function fixIcons(){
+document.querySelectorAll(".post").forEach(function(post){
+let saveBtn=post.querySelector('button[onclick^="savePost"]');
+let copyBtn=post.querySelector('button[onclick^="copyLinks"]');
+if(!saveBtn||!copyBtn)return;
+let foot=saveBtn.parentElement;
+let eye=foot.querySelector("span");
+if(eye&&eye.innerHTML.indexOf("svg")===-1){eye.innerHTML=eyeSvg+'<span style="margin-left:7px">'+eye.innerText.replace(/[^0-9·hmd ]/g,"").trim()+'</span>';eye.style.display="flex";eye.style.alignItems="center";}
+if(!post.querySelector(".likeBtn")){
+let liked=JSON.parse(localStorage.getItem("liked")||"[]");
+let on=liked.indexOf(saveBtn.getAttribute("data-id"))>-1;
+let hb=document.createElement("button");
+hb.className="likeBtn";
+hb.setAttribute("data-id",saveBtn.getAttribute("data-id"));
+hb.setAttribute("onclick","likePost(this)");
+hb.style.cssText="background:none;border:0;display:flex;align-items:center;color:#999;padding:0;margin-right:22px";
+hb.innerHTML=heartSvg(on)+'<span style="font-size:17px;margin-left:6px">'+(on?1:0)+'</span>';
+foot.insertBefore(hb,saveBtn);
+}
+if(saveBtn.innerHTML.indexOf("svg")===-1){let sv=JSON.parse(localStorage.getItem("saved")||"[]");saveBtn.innerHTML=bmSvg(sv.indexOf(saveBtn.getAttribute("data-id"))>-1);saveBtn.style.marginRight="22px";}
+if(copyBtn.innerHTML.indexOf("svg")===-1){copyBtn.innerHTML=copySvg;copyBtn.style.marginLeft="0";}
+});
+}
+setInterval(fixIcons,400);
+fixIcons();
 </script>
 </body>
 </html>
