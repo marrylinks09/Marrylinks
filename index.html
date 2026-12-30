@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marry Links</title>
+<style>
+body{font-family:sans-serif;background:#fff0f5;margin:0;padding:15px}
+h1{text-align:center;color:#d6336c}
+.post{background:#fff;border-radius:15px;padding:15px;margin:15px auto;max-width:500px;box-shadow:0 2px 10px #0002}
+.post img{width:100%;border-radius:10px}
+button{background:#d6336c;color:#fff;border:0;padding:12px 20px;border-radius:25px;font-size:16px}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+#admin{display:none;background:#fff;padding:15px;border-radius:15px;max-width:500px;margin:auto}
+.del{background:#888;padding:8px 15px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>💍 Marry Links</h1>
+<center><button onclick="login()">Admin Login</button></center>
+<div id="admin">
+<h3>Nayi Post</h3>
+<textarea id="text" placeholder="Post ka text likho"></textarea>
+<input id="image" placeholder="Photo ka link (agar hai)">
+<button onclick="addPost()">Post Karo</button>
+</div>
+<div id="posts">Load ho raha hai...</div>
+<script>
+const URL="https://vnixzfjjbkiagcqknhzn.supabase.co";
+const KEY="sb_publishable_rQaznSy8pBsIcBAIkkLF9g_9dvqBsfh";
+const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+let admin=false;
+async function load(){
+ let r=await fetch(URL+"/rest/v1/posts?select=*&order=id.desc",{headers:H});
+ let data=await r.json();
+ document.getElementById("posts").innerHTML=data.length?data.map(p=>
+ `<div class="post">${p.image?`<img src="${p.image}">`:""}<p>${p.text||""}</p>${admin?`<button class="del" onclick="del(${p.id})">Delete</button>`:""}</div>`).join(""):"<center>Abhi koi post nahi hai</center>";
+}
+function login(){
+ if(prompt("Admin password likho")=="admin123"){admin=true;document.getElementById("admin").style.display="block";load();}
+ else alert("Password galat hai");
+}
+async function addPost(){
+ await fetch(URL+"/rest/v1/posts",{method:"POST",headers:H,body:JSON.stringify({text:document.getElementById("text").value,image:document.getElementById("image").value})});
+ document.getElementById("text").value="";document.getElementById("image").value="";load();
+}
+async function del(id){
+ if(confirm("Ye post delete kar dun?")){await fetch(URL+"/rest/v1/posts?id=eq."+id,{method:"DELETE",headers:H});load();}
+}
+load();
+</script>
+</body>
+</html>
