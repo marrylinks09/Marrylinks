@@ -47,6 +47,35 @@ async function addPost(){
 async function del(id){
  if(confirm("Ye post delete kar dun?")){await fetch(URL+"/rest/v1/posts?id=eq."+id,{method:"DELETE",headers:H});load();}
 }
+load();document.getElementById("image").type="file";
+document.getElementById("image").accept="image/*";
+function linkify(t){return (t||"").replace(/</g,"&lt;").replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g,function(u){var h=u.indexOf("http")===0?u:"https://"+u;return '<a href="'+h+'" target="_blank" style="color:#1a73e8">'+u+'</a>';});}
+async function load(){
+let r=await fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+let data=await r.json();
+document.getElementById("posts").innerHTML=data.map(p=>'<div class="post"><p>'+linkify(p.text)+'</p>'+(p.image?'<img src="'+p.image+'">':'')+'</div>').join("");
+}
+async function addPost(){
+let file=document.getElementById("image").files[0];
+let img="";
+if(file){
+img=await new Promise(function(res){
+let i=new Image();
+i.onload=function(){
+let c=document.createElement("canvas");
+let s=Math.min(1,1000/i.width);
+c.width=i.width*s;c.height=i.height*s;
+c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+res(c.toDataURL("image/jpeg",0.8));
+};
+i.src=window.URL.createObjectURL(file);
+});
+}
+await fetch(URL+"/rest/v1/posts",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({text:document.getElementById("text").value,image:img})});
+document.getElementById("text").value="";
+document.getElementById("image").value="";
+load();
+}
 load();
 </script>
 </body>
