@@ -119,6 +119,23 @@ let links=urls.map(function(u){let h=u.indexOf("http")===0?u:"https://"+u;return
 return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div class="ttl">'+title.replace(/</g,"&lt;")+'</div>':'')+(urls.length?'<div class="lh">🔗 Links</div>'+links:'')+'</div>';
 }).join("");
 }
+load();var st=document.createElement("style");
+st.innerHTML="body{background:#0b0b14!important;color:#fff;font-family:Arial;margin:0}.post{background:#151522;border-radius:16px;padding:14px;margin:16px auto;max-width:520px}.post img{width:100%;border-radius:12px;display:block}.ttl{font-size:20px;font-weight:bold;line-height:1.4;margin:14px 2px;color:#fff}.lh{font-size:18px;font-weight:bold;margin:16px 2px 6px}.lnk{display:block;color:#b9a7ff!important;text-decoration:none;font-size:17px;line-height:1.5;word-break:break-all;margin:18px 2px}.hdr{max-width:560px;margin:0 auto;padding:16px;display:flex;align-items:center;gap:12px}.ava{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-size:34px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(139,92,246,.5)}.icon{width:56px;height:56px;border-radius:50%;background:#1c1c2a;color:#ccc;font-size:24px;display:flex;align-items:center;justify-content:center;border:0}.tabs{max-width:560px;margin:4px auto;padding:0 16px}.tabin{background:#161624;border-radius:20px;padding:6px;display:flex}.tab{flex:1;text-align:center;padding:14px;border-radius:16px;font-size:19px;font-weight:bold;color:#aaa;background:transparent;border:0}.tab.on{background:#23233a;color:#fff}";
+document.head.appendChild(st);
+var hd=document.createElement("div");
+hd.innerHTML='<div class="hdr"><div class="ava">M</div><div style="flex:1"><div style="font-size:24px;font-weight:bold">MarryLinks</div><div style="color:#aaa;font-size:18px"><span style="color:#22c55e">●</span> <span id="cnt"></span> posts</div></div><button class="icon" onclick="load()">⌕</button><button class="icon" onclick="load()">⟳</button></div><div class="tabs"><div class="tabin"><button class="tab on">All Posts</button><button class="tab">🔖 Saved</button></div></div>';
+document.body.prepend(hd);
+async function load(){
+let r=await fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+let data=await r.json();
+document.getElementById("cnt").innerText=data.length;
+document.getElementById("posts").innerHTML=data.map(function(p){
+let urls=(p.text||"").match(/https?:\/\/[^\s]+|www\.[^\s]+/g)||[];
+let title=(p.text||"").replace(/https?:\/\/[^\s]+|www\.[^\s]+/g,"").trim();
+let links=urls.map(function(u){let h=u.indexOf("http")===0?u:"https://"+u;return '<a class="lnk" href="'+h+'" target="_blank">'+u+'</a>';}).join("");
+return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div class="ttl">'+title.replace(/</g,"&lt;")+'</div>':'')+(urls.length?'<div class="lh">🔗 Links</div>'+links:'')+'</div>';
+}).join("");
+}
 load();
 </script>
 </body>
