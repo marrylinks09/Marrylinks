@@ -224,7 +224,17 @@ if(copyBtn.innerHTML.indexOf("svg")===-1){copyBtn.innerHTML=copySvg;copyBtn.styl
 });
 }
 setInterval(fixIcons,400);
-fixIcons();
+fixIcons();(function(){
+var h=document.querySelector('h1');
+if(!h)return;
+var d=document.createElement('div');
+d.style.cssText='text-align:center;color:#8b93a7;font-size:13px;margin-top:2px';
+h.parentNode.insertBefore(d,h.nextSibling);
+function show(){
+d.textContent=document.querySelectorAll('.post').length+' posts';
+}
+show();setInterval(show,1000);
+})();
 </script>
 </body>
 </html>
