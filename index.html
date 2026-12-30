@@ -136,7 +136,15 @@ let links=urls.map(function(u){let h=u.indexOf("http")===0?u:"https://"+u;return
 return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div class="ttl">'+title.replace(/</g,"&lt;")+'</div>':'')+(urls.length?'<div class="lh">🔗 Links</div>'+links:'')+'</div>';
 }).join("");
 }
-load();
+load();document.querySelectorAll(".icon,.tabs").forEach(function(e){e.remove();});
+var hs=document.querySelectorAll(".hdr");
+for(var i=1;i<hs.length;i++){hs[i].remove();}
+var av=document.querySelector(".ava");
+av.style.width="64px";
+av.style.height="64px";
+av.style.flex="0 0 64px";
+av.style.borderRadius="50%";
+av.innerHTML="M";
 </script>
 </body>
 </html>
