@@ -328,6 +328,55 @@ p.appendChild(b);
 });
 }
 addBtns();setInterval(addBtns,1000);
+})();(function(){
+var data=[];
+function getData(){
+fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:H})
+.then(function(r){return r.json()})
+.then(function(j){if(Array.isArray(j))data=j;fixTime();})
+.catch(function(){});
+}
+function rel(ts){
+var s=Math.floor((Date.now()-new Date(ts))/1000);
+if(s<60)return 'just now';
+var m=Math.floor(s/60);
+if(m<60)return m+'m';
+var h=Math.floor(m/60);
+if(h<24)return h+'h';
+return Math.floor(h/24)+'d';
+}
+function fixTime(){
+document.querySelectorAll('.post').forEach(function(p,i){
+if(!data[i]||!data[i].created_at)return;
+p.querySelectorAll('*').forEach(function(el){
+var t=el.textContent.trim();
+if(/^(\d+[mhd]|just now)$/.test(t)&&el.children.length===0){
+el.textContent=rel(data[i].created_at);
+}
+});
+});
+}
+function addBtns(){
+document.querySelectorAll('.delBtn').forEach(function(b){b.remove()});
+if(location.search.indexOf('admin')===-1)return;
+document.querySelectorAll('.post').forEach(function(p,i){
+if(p.querySelector('.sdel'))return;
+p.style.position='relative';
+var b=document.createElement('button');
+b.className='sdel';
+b.textContent='🗑 Delete';
+b.style.cssText='position:absolute;top:10px;right:10px;background:#e0245e;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;z-index:5';
+b.onclick=function(){
+if(!data[i]){alert('Thora ruko, data load ho raha hai');return}
+if(!confirm('Ye post hamesha ke liye delete kar dun?'))return;
+fetch(URL+"/rest/v1/posts?id=eq."+data[i].id,{method:"DELETE",headers:H})
+.then(function(){p.remove();getData();if(typeof load==='function')load();});
+};
+p.appendChild(b);
+});
+}
+getData();setInterval(getData,15000);
+setInterval(function(){addBtns();fixTime();},1000);
 })();
 </script>
 </body>
