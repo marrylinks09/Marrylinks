@@ -76,7 +76,19 @@ document.getElementById("text").value="";
 document.getElementById("image").value="";
 load();
 }
+load();load();
+async function load(){
+try{
+let r=await fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+let data=await r.json();
+if(!Array.isArray(data)){document.getElementById("posts").innerText="Error: "+JSON.stringify(data);return;}
+document.getElementById("posts").innerHTML=data.map(p=>'<div class="post"><p>'+linkify(p.text)+'</p>'+(p.image?'<img src="'+p.image+'">':'')+'</div>').join("");
+}catch(e){document.getElementById("posts").innerText="Error: "+e.message;}
+}
 load();
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>
