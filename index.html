@@ -85,6 +85,24 @@ if(!Array.isArray(data)){document.getElementById("posts").innerText="Error: "+JS
 document.getElementById("posts").innerHTML=data.map(p=>'<div class="post"><p>'+linkify(p.text)+'</p>'+(p.image?'<img src="'+p.image+'">':'')+'</div>').join("");
 }catch(e){document.getElementById("posts").innerText="Error: "+e.message;}
 }
+load();var st=document.createElement("style");
+st.innerHTML="body{background:#0b0b14!important;color:#fff;font-family:Arial;margin:0}h1{color:#fff}.post{background:#151522;border-radius:16px;padding:14px;margin:16px auto;max-width:520px}.post img{width:100%;border-radius:12px;display:block}.ttl{font-size:20px;font-weight:bold;line-height:1.4;margin:14px 2px;color:#fff}.lh{font-size:18px;font-weight:bold;margin:16px 2px 6px}.lnk{display:block;color:#b9a7ff!important;text-decoration:none;font-size:17px;line-height:1.5;word-break:break-all;margin:18px 2px}.hdr{max-width:520px;margin:0 auto;padding:16px;display:flex;align-items:center;gap:12px}.ava{width:52px;height:52px;border-radius:50%;background:#8b5cf6;color:#fff;font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center}.dot{color:#22c55e}";
+document.head.appendChild(st);
+var hd=document.createElement("div");
+hd.className="hdr";
+hd.innerHTML='<div class="ava">M</div><div><div style="font-size:21px;font-weight:bold">MarryLinks</div><div style="color:#aaa"><span class="dot">●</span> <span id="cnt"></span> posts</div></div>';
+document.body.prepend(hd);
+async function load(){
+let r=await fetch(URL+"/rest/v1/posts?select=*&order=created_at.desc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+let data=await r.json();
+document.getElementById("cnt").innerText=data.length;
+document.getElementById("posts").innerHTML=data.map(function(p){
+let urls=(p.text||"").match(/https?:\/\/[^\s]+|www\.[^\s]+/g)||[];
+let title=(p.text||"").replace(/https?:\/\/[^\s]+|www\.[^\s]+/g,"").trim();
+let links=urls.map(function(u){let h=u.indexOf("http")===0?u:"https://"+u;return '<a class="lnk" href="'+h+'" target="_blank">'+u+'</a>';}).join("");
+return '<div class="post">'+(p.image?'<img src="'+p.image+'">':'')+(title?'<div class="ttl">'+title.replace(/</g,"&lt;")+'</div>':'')+(urls.length?'<div class="lh">🔗 Links</div>'+links:'')+'</div>';
+}).join("");
+}
 load();
 </script>
 </body>
